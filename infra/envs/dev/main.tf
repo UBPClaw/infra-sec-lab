@@ -9,7 +9,7 @@ locals {
   cluster_name = "${local.name_prefix}-eks"
   account_id   = data.aws_caller_identity.current.account_id
   partition    = data.aws_partition.current.partition
-  region       = data.aws_region.current.name
+  region       = data.aws_region.current.region
 }
 
 # -----------------------------------------------------------------------------
