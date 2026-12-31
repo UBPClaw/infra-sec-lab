@@ -2,15 +2,12 @@ name: CI - IaC Security Gates
 
 on:
   pull_request:
-    paths:
-      - "infra/**"
-      - "policies/terraform/**"
-      - ".github/workflows/ci-iac-security.yml"
   push:
     branches: [main]
     paths:
       - "infra/**"
       - "policies/terraform/**"
+      - ".github/workflows/ci-iac-security.yml"
   workflow_dispatch:
 
 permissions: {}
