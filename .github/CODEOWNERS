@@ -1,0 +1,8 @@
+# Enforce security ownership review on critical paths.
+# Replace @UBPClaw with your GitHub username or security team handle (e.g., @org/infra-sec).
+/.github/          @UBPClaw
+/infra/            @UBPClaw
+/policies/         @UBPClaw
+/compliance/       @UBPClaw
+/tools/sec-triage/ @UBPClaw
+/docs/adr-001-design.md @UBPClaw

@@ -1,0 +1,40 @@
+name: CI - Kubernetes Policy Guardrails
+
+on:
+  pull_request:
+    paths:
+      - "k8s/**"
+      - "policies/kubernetes/**"
+      - ".github/workflows/ci-k8s-policy.yml"
+  push:
+    branches: [main]
+    paths:
+      - "k8s/**"
+      - "policies/kubernetes/**"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kyverno-policy-tests:
+    name: Kyverno Policy Test Suite (Week 2)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+
+      - name: Verify Week 2 policy fixtures presence
+        run: |
+          if [[ -n "$(find policies/kubernetes -type f -name '*.yaml' -print -quit)" ]]; then
+            echo "Kyverno policies detected; wire kyverno-cli test execution here in Week 2."
+          else
+            echo "Week 1 skeleton: no Kyverno policies yet (scheduled for Week 2)."
+          fi

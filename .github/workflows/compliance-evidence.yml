@@ -1,0 +1,54 @@
+name: Compliance - SOC 2 Evidence Collection
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect-and-attest:
+    name: Collect Normalized SOC 2 Evidence (Week 2-3)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required by actions/attest-build-provenance for Sigstore OIDC signing
+      attestations: write # Required to publish signed SOC 2 evidence provenance attestations
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+
+      - name: Generate Week 1 baseline evidence manifest stub
+        run: |
+          mkdir -p evidence
+          cat <<EOF > evidence/soc2-baseline.json
+          {
+            "schema_version": "0.1.0",
+            "commit_sha": "${GITHUB_SHA}",
+            "ref": "${GITHUB_REF}",
+            "run_id": "${GITHUB_RUN_ID}",
+            "generated_at_utc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+            "controls": ["CC6.1", "CC6.6", "CC7.1", "CC8.1"],
+            "status": "week1-skeleton"
+          }
+          EOF
+          sha256sum evidence/soc2-baseline.json > evidence/SHA256SUMS
+
+      - name: Attest evidence provenance
+        uses: actions/attest-build-provenance@173725a1209d09b31e93730fe7f1ff3ec2cae742 # v2.2.0
+        with:
+          subject-path: "evidence/soc2-baseline.json"
+
+      - name: Upload evidence bundle artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.3.0
+        with:
+          name: soc2-evidence-${{ github.sha }}
+          path: evidence/
+          retention-days: 90

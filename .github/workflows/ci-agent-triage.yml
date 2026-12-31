@@ -1,0 +1,30 @@
+name: Security - Agentic PR Triage
+
+# Security boundary:
+# - Never trigger on pull_request_target with untrusted checkout.
+# - LLM triage is advisory only; deterministic scanners (Trivy/Checkov/OPA/Kyverno) gate merges.
+# - Raw Terraform plans must be scrubbed of sensitive values before leaving CI.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  triage-stub:
+    name: Agentic Security Triage (Week 3)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+
+      - name: Placeholder check
+        run: |
+          echo "Week 1 skeleton: tools/sec-triage CLI and redacted SARIF/plan analysis ship in Week 3."
