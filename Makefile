@@ -28,7 +28,7 @@ scan-iac: ## Run Trivy and Checkov static IaC security scans
 
 lint-ci: ## Lint and security-audit GitHub Actions workflows
 	actionlint
-	zizmor --persona=auditor .github/workflows/
+	zizmor --persona=auditor .
 
 scan-secrets: ## Scan git history and workspace for hardcoded secrets
 	gitleaks detect --source . --redact --verbose

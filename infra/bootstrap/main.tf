@@ -66,6 +66,9 @@ resource "aws_kms_alias" "bootstrap" {
 # Dedicated S3 Access Logging Bucket
 # -----------------------------------------------------------------------------
 resource "aws_s3_bucket" "access_logs" {
+  # checkov:skip=CKV_AWS_145:AWS S3 Server Access Logging only supports SSE-S3 (AES256); KMS target buckets are unsupported
+  # checkov:skip=CKV_AWS_144:Single-region lab baseline; enable cross-region replication for multi-region production DR
+  # checkov:skip=CKV2_AWS_62:Bucket access monitored via CloudTrail data events rather than S3 event notifications
   bucket        = "${local.name_prefix}-s3-access-logs"
   force_destroy = false
 }
@@ -170,6 +173,8 @@ resource "aws_s3_bucket_policy" "access_logs" {
 # Terraform Remote State Bucket (Terraform 1.10+ native S3 lockfile)
 # -----------------------------------------------------------------------------
 resource "aws_s3_bucket" "tfstate" {
+  # checkov:skip=CKV_AWS_144:Single-region lab baseline; enable cross-region replication for multi-region production DR
+  # checkov:skip=CKV2_AWS_62:State bucket monitored via S3 access logs and CloudTrail data events
   bucket        = "${local.name_prefix}-tfstate"
   force_destroy = false
 }
@@ -265,6 +270,8 @@ resource "aws_s3_bucket_policy" "tfstate" {
 # SOC 2 Continuous Compliance Evidence Bucket (S3 Object Lock WORM)
 # -----------------------------------------------------------------------------
 resource "aws_s3_bucket" "evidence" {
+  # checkov:skip=CKV_AWS_144:Single-region lab baseline; enable cross-region replication for multi-region production DR
+  # checkov:skip=CKV2_AWS_62:Evidence bucket monitored via S3 access logs and CloudTrail data events
   bucket              = "${local.name_prefix}-compliance-evidence"
   object_lock_enabled = true
   force_destroy       = false
